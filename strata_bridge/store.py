@@ -1,3 +1,5 @@
+# Strata Bridge, by Hex (github.com/hexsai), for Strata.
+# Apache License 2.0: keep LICENSE and NOTICE with any copy that uses this code. See LEGAL.md.
 """The bridge's memory: Discord messages waiting to be read, shared notes, and a record
 of everything each AI did. One SQLite file, nothing to install."""
 from __future__ import annotations

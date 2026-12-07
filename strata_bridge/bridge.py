@@ -1,3 +1,5 @@
+# Strata Bridge, by Hex (github.com/hexsai), for Strata.
+# Apache License 2.0: keep LICENSE and NOTICE with any copy that uses this code. See LEGAL.md.
 """What the AIs can do. Every call says which AI is asking, so the bridge can keep
 each one to its limits and label what it did. Discord itself sits behind `Discord`,
 so all of this can be tested without a bot."""

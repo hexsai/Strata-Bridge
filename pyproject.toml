@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,9 @@ name = "strata-bridge"
 version = "0.1.0"
 description = "Let Claude, Codex, ChatGPT or any MCP app use Discord, and share a notebook, through one bot."
 readme = "README.md"
-license = "MIT"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Hex (hexsai)" }]
 requires-python = ">=3.11"
 dependencies = [
     "discord.py>=2.4,<3",

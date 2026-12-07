@@ -1,3 +1,5 @@
+# Strata Bridge, by Hex (github.com/hexsai), for Strata.
+# Apache License 2.0: keep LICENSE and NOTICE with any copy that uses this code. See LEGAL.md.
 import asyncio
 import json
 import socket

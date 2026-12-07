@@ -195,4 +195,6 @@ Then set `public_url = "https://bridge.example.com"` in `bridge.toml`.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Apache 2.0 ([LICENSE](LICENSE)), with credit required. Use it, change it and build on it freely.
+If you share anything that still contains this code, keep the [NOTICE](NOTICE) and credit **Strata Bridge, by Hex, for Strata**.
+The plain-language version is in [LEGAL.md](LEGAL.md).

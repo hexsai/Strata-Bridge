@@ -1,3 +1,5 @@
+# Strata Bridge, by Hex (github.com/hexsai), for Strata.
+# Apache License 2.0: keep LICENSE and NOTICE with any copy that uses this code. See LEGAL.md.
 """The Discord bot half: hears messages in the allowed places and does what the AIs ask."""
 from __future__ import annotations
 
