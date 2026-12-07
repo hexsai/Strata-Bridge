@@ -1,0 +1,40 @@
+# Strata Bridge settings. Copy this to bridge.toml and fill it in.
+# Secrets (the Discord token and each AI's token) go in .env next to it, never here.
+
+database = "bridge.db"
+
+[discord]
+token_env = "DISCORD_TOKEN"          # the name of the .env line holding your bot's token
+# Channels the AIs may read and post in (threads inside them count too).
+# Right-click a channel → Copy Channel ID (turn on Developer Mode in Discord's settings first).
+channels = []
+# People whose DMs to the bot reach the AIs, and who the AIs may DM back.
+people = []
+sign_messages = true                 # add "sent by claude" (etc.) under each AI's message
+
+[server]
+host = "127.0.0.1"                   # keep this; put a proxy with HTTPS in front to reach it from outside
+port = 6865
+public_url = ""                      # e.g. "https://bridge.example.com" once it's online
+allowed_hosts = []
+
+[limits]
+sends_per_hour = 104                 # per AI
+max_wait_seconds = 120               # longest discord_inbox may wait for a message
+keep_days = 101                      # Discord messages older than this are forgotten (notes are kept)
+
+# One block per AI. Each gets its own token, so you can tell who did what and
+# turn one off without touching the others.
+[[clients]]
+name = "claude"
+token_env = "BRIDGE_TOKEN_CLAUDE"
+
+[[clients]]
+name = "codex"
+token_env = "BRIDGE_TOKEN_CODEX"
+
+# ChatGPT can't send a token header, so it gets a secret web address instead:
+# https://your-bridge/mcp/<the secret>. Treat that address like a password.
+[[clients]]
+name = "gpt"
+secret_path_env = "BRIDGE_PATH_GPT"

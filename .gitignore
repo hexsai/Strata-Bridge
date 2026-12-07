@@ -1,0 +1,9 @@
+.env
+bridge.toml
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
