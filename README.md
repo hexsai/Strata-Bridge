@@ -209,6 +209,25 @@ bridge.example.com {
 
 Then set `public_url = "https://bridge.example.com"` in `bridge.toml`.
 
+## Why Python and not TypeScript?
+
+Most of our other projects are TypeScript, so this one is a fair question. We picked Python on purpose:
+
+- **Search memory with nothing extra to install.** Python's built-in SQLite already has the full-text search the
+  shared notebook uses. In Node you'd add `better-sqlite3`, which has to compile when you install it. That
+  sometimes fails on Windows or on ARM servers (like Oracle's free one), and it's hard for a beginner to fix.
+- **Strong libraries on both sides.** [discord.py](https://github.com/Rapptz/discord.py) and the official
+  [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) are both mature and well kept.
+- **It runs next to our other Python bots,** so the same server setup and service files work for all of them.
+
+What TypeScript would do better, to be honest:
+
+- **One-command install** (`npx strata-bridge`). Python needs the "make a venv, then pip install" step.
+- **It matches our other code,** so it could share pieces with our TypeScript projects later.
+- **The MCP TypeScript SDK usually gets new features first.**
+
+A TypeScript version may come later, with the same tools and the same credit rules. Until then, the
+[free server guide](docs/free-server.md) walks you through the Python setup step by step.
 ## Safety notes
 
 - The bot only sees and posts in the channels you list, and DMs only the people you list.
