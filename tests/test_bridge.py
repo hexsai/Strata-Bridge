@@ -275,6 +275,45 @@ def test_dm_history_comes_from_store(bridge):
     assert [m["text"] for m in run(bridge.read("claude", f"dm:{PERSON}"))] == ["psst"]
 
 
+def test_dm_history_has_both_sides_and_pages_back(bridge):
+    bridge.store.cursor("claude")
+    bridge.store.me = "42"
+    for i in range(5):
+        theirs = msg(10 + i, channel=f"dm:{PERSON}", text=f"them {i}")
+        theirs.id = str(5010 + i) + "0"
+        bridge.heard(theirs)
+        mine = msg(20 + i, channel=f"dm:{PERSON}", to_bot=False, text=f"me {i}")
+        mine.id, mine.author_id = str(5010 + i) + "5", "42"               # the bot's reply, just after theirs
+        bridge.store.add_message(mine)
+    newest = run(bridge.read("claude", f"dm:{PERSON}", limit=4))
+    assert [m["text"] for m in newest] == ["them 3", "me 3", "them 4", "me 4"]
+    older = run(bridge.read("claude", f"dm:{PERSON}", limit=4, before=newest[0]["id"]))
+    assert [m["text"] for m in older] == ["them 1", "me 1", "them 2", "me 2"]          # no repeats
+    inbox = run(bridge.inbox("claude", everything=True))["messages"]
+    assert [m["text"] for m in inbox] == [f"them {i}" for i in range(5)]            # its own replies aren't news
+
+
+def test_inbox_drops_places_taken_off_the_list(bridge):
+    bridge.store.cursor("claude")
+    bridge.heard(msg(30, channel="9999", text="from a removed channel"))
+    bridge.heard(msg(31, channel="dm:777", text="from a removed person"))
+    bridge.heard(msg(32, text="still allowed"))
+    assert [m["text"] for m in run(bridge.inbox("claude"))["messages"]] == ["still allowed"]
+    bridge.heard(msg(33, channel="9999"))
+    assert run(bridge.inbox("claude"))["messages"] == []
+
+
+def test_inbox_holds_thread_messages_while_discord_is_away(bridge):
+    bridge.store.cursor("claude")
+    bridge.heard(msg(40, channel=str(THREAD), text="in a thread"))
+    bridge.discord.connected = False
+    out = run(bridge.inbox("claude"))
+    assert out["messages"] == [] and out["more_waiting"] == 1
+    bridge.discord.connected = True
+    bridge.discord.places = lambda: [Place(str(THREAD), "#general › t", "thread", "Home")]
+    assert [m["text"] for m in run(bridge.inbox("claude"))["messages"]] == ["in a thread"]
+
+
 # ---- the door ------------------------------------------------------------------- #
 
 async def echo(scope, receive, send):

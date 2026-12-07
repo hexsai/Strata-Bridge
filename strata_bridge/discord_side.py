@@ -125,13 +125,23 @@ class Gateway(discord.Client):
     # ---- hearing things -------------------------------------------------------- #
 
     async def on_ready(self) -> None:
+        if self.bridge is not None and self.user is not None:
+            self.bridge.store.me = str(self.user.id)
         log.info("On Discord as %s. %d places open to the AIs.", self.user, len(self.places()))
         missing = [c for c in self.settings.channels if self.get_channel(c) is None]
         if missing:
             log.warning("Can't see channels %s: is the bot in that server, with View Channel?", missing)
 
     async def on_message(self, m: discord.Message) -> None:
-        if self.bridge is None or (self.user and m.author.id == self.user.id):
+        if self.bridge is None:
+            return
+        if self.user and m.author.id == self.user.id:
+            # Keep the bot's own DM replies, so a DM's history shows both sides. They aren't news.
+            them = getattr(m.channel, "recipient", None)
+            if isinstance(m.channel, discord.DMChannel) and them is not None and them.id in self.settings.people:
+                record = self._record(m, Place(f"dm:{them.id}", f"DM with {them.display_name}", "dm"))
+                record.to_bot = False
+                self.bridge.store.add_message(record)
             return
         if isinstance(m.channel, discord.DMChannel):
             if m.author.id not in self.settings.people:

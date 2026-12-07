@@ -96,6 +96,7 @@ class Store:
         self.db.execute("PRAGMA synchronous=NORMAL")
         self.db.execute("PRAGMA foreign_keys=ON")
         self.fts = self._has_fts()
+        self.me = ""            # the bot's own user id, once it's on Discord: its own replies aren't news
         self._setup()
 
     def _has_fts(self) -> bool:
@@ -195,8 +196,8 @@ class Store:
     def unread(self, client: str, *, everything: bool = False, limit: int = 50) -> tuple[list[Message], int]:
         """Messages since this AI last looked. Returns them and how many more are waiting."""
         start = self.cursor(client)
-        where = "seq > ?" + ("" if everything else " AND to_bot = 1")
-        rows = self._rows(f"SELECT * FROM messages WHERE {where} ORDER BY seq LIMIT ?", (start, limit + 1))
+        where = "seq > ? AND author_id != ?" + ("" if everything else " AND to_bot = 1")
+        rows = self._rows(f"SELECT * FROM messages WHERE {where} ORDER BY seq LIMIT ?", (start, self.me, limit + 1))
         more = max(0, len(rows) - limit)
         return [self._message(r) for r in rows[:limit]], more
 
@@ -210,9 +211,12 @@ class Store:
     def latest_seq(self) -> int:
         return self._rows("SELECT COALESCE(MAX(seq), 0) AS top FROM messages")[0]["top"]
 
-    def dm_history(self, user_id: str, limit: int) -> list[Message]:
-        rows = self._rows("SELECT * FROM messages WHERE channel_id = ? ORDER BY seq DESC LIMIT ?",
-                          (f"dm:{user_id}", limit))
+    def dm_history(self, user_id: str, limit: int, before: str | None = None) -> list[Message]:
+        """The newest `limit` messages in a DM (both sides), or the ones just older than `before`."""
+        sql, args = "SELECT * FROM messages WHERE channel_id = ?", [f"dm:{user_id}"]
+        if before and before.isdigit():
+            sql, args = sql + " AND CAST(id AS INTEGER) < ?", args + [int(before)]
+        rows = self._rows(sql + " ORDER BY CAST(id AS INTEGER) DESC LIMIT ?", (*args, limit))
         return [self._message(r) for r in reversed(rows)]
 
     # ---- shared notes ---------------------------------------------------------- #

@@ -74,6 +74,18 @@ class Bridge:
             raise BridgeError(f"You can't use {place_id!r}. Call discord_places to see where you can read and post.")
         return place
 
+    def _may_see(self, m: Message) -> bool | None:
+        """Is the place this message came from still on the list? None if that can't be checked right now."""
+        if m.channel_id.startswith("dm:"):
+            uid = m.channel_id[3:]
+            return uid.isdigit() and int(uid) in self.settings.people
+        if m.channel_id.isdigit() and int(m.channel_id) in self.settings.channels:
+            return True
+        d = self.discord
+        if d is None or not d.connected:
+            return None         # a thread: only Discord knows its parent channel
+        return d.allowed(m.channel_id) is not None
+
     # ---- tools ------------------------------------------------------------------ #
 
     def status(self, who: str) -> dict:
@@ -96,7 +108,8 @@ class Bridge:
         place = self._place(place_id)
         limit = max(1, min(int(limit), 100))
         if place.kind == "dm":
-            messages = self.store.dm_history(place.id.removeprefix("dm:"), limit)
+            messages = self.store.dm_history(place.id.removeprefix("dm:"), limit,
+                                             str(before) if before and str(before).isdigit() else None)
         else:
             messages = await self._need_discord().read(place, limit, before)
         self.store.log(who, "read", place.id)
@@ -131,18 +144,34 @@ class Bridge:
         """New messages since this AI last checked. Can wait for one to arrive."""
         wait = max(0, min(int(wait_seconds), self.settings.max_wait_seconds))
         deadline = time.monotonic() + wait
+        limit = max(1, min(int(limit), 100))
         while True:
             news = self._news
-            messages, more = self.store.unread(who, everything=everything, limit=max(1, min(int(limit), 100)))
+            found, more = self.store.unread(who, everything=everything, limit=limit)
+            # Places can be taken off the list after their messages were saved, so check each one now.
+            messages, upto, held = [], None, False
+            for n, m in enumerate(found):
+                ok = self._may_see(m)
+                if ok is None:          # can't tell until Discord is back: leave it, and what follows, unread
+                    more += len(found) - n
+                    held = True
+                    break
+                if ok:
+                    messages.append(m)
+                upto = m.seq
+            if upto is not None:
+                self.store.mark_read(who, upto)
+            if messages or held:
+                break
+            if found:                   # only hidden ones: look again straight away
+                continue
             left = deadline - time.monotonic()
-            if messages or left <= 0:
+            if left <= 0:
                 break
             try:
                 await asyncio.wait_for(news.wait(), timeout=left)
             except asyncio.TimeoutError:
                 pass
-        if messages:
-            self.store.mark_read(who, messages[-1].seq)
         self.store.log(who, "inbox", str(len(messages)))
         return {"messages": [m.public() for m in messages], "more_waiting": more,
                 "note": "" if messages else "Nothing new."}
