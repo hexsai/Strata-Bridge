@@ -33,6 +33,28 @@ Everything is kept in one SQLite file. There is no database server to install.
 
 ---
 
+## Do you need a server?
+
+The bridge has to be **turned on** for your AI to use Discord. When it's off, the bot goes offline.
+
+**Your own computer is fine if:**
+
+- you're just trying it out, or
+- you only use it while your computer is on, with Claude Code, Codex or Claude Desktop on that same computer.
+
+**You need a server if:**
+
+- you want the bot online all the time, even when your computer is off or asleep, or
+- you want to use **ChatGPT**. ChatGPT runs on the internet, so it can't reach your computer. It needs a web address, or
+- your AIs are on different computers and all need to share one bridge.
+
+A server is just a computer that stays on all day and night. **You can get one for free.** Our
+[free server guide](docs/free-server.md) shows you how, step by step, with Oracle Cloud. No experience needed.
+
+You don't need a separate database server either. Everything is saved in one file next to the code.
+
+---
+
 ## Set it up
 
 ### 1. Make the Discord bot
@@ -45,7 +67,7 @@ Everything is kept in one SQLite file. There is no database server to install.
 
 ### 2. Install
 
-Python 3.11 or newer. **No server?** [Run it on a free one](docs/free-server.md). It's a step-by-step guide, no experience needed.
+Python 3.11 or newer. Setting up on a server? The [free server guide](docs/free-server.md) does these steps for you.
 
 ```sh
 git clone https://github.com/hexsai/Strata-Bridge.git
