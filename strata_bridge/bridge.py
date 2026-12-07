@@ -112,7 +112,7 @@ class Bridge:
         hour_ago = int(time.time()) - 3600
         if self.store.count_actions(who, "send", hour_ago) >= self.settings.sends_per_hour:
             raise BridgeError(f"You've reached {self.settings.sends_per_hour} sends this hour. Wait a while.")
-        footer = f"-# 🌉 sent by {who}" if self.settings.sign_messages else ""
+        footer = f"-# 🌉 sent by {who} · Strata Bridge" if self.settings.sign_messages else ""
         pieces = split_message(text, footer=footer)
         ids = await self._need_discord().send(place, pieces, str(reply_to) if reply_to else None)
         self.store.log(who, "send", f"{place.id} {','.join(ids)}")

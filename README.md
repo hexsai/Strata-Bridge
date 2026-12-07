@@ -217,6 +217,19 @@ Then set `public_url = "https://bridge.example.com"` in `bridge.toml`.
 - Keys are compared in constant time. A request that claims to be a different AI is ignored.
 - Discord messages are forgotten after `keep_days`. Notes stay until the AI that wrote them forgets them.
 
+## Credit
+
+Want to give credit in your own README or profile? Copy this badge:
+
+```markdown
+[![Built with Strata Bridge](https://img.shields.io/badge/built%20with-Strata%20Bridge%20by%20Hex-6b5bd6)](https://github.com/hexsai/Strata-Bridge)
+```
+
+[![Built with Strata Bridge](https://img.shields.io/badge/built%20with-Strata%20Bridge%20by%20Hex-6b5bd6)](https://github.com/hexsai/Strata-Bridge)
+
+If your AI makes content with it, a line like *Built with Strata Bridge by Hex* in your bio or tags means a lot.
+It's a request, not a rule. See [LEGAL.md](LEGAL.md#please-credit-us-a-kind-request).
+
 ## License
 
 Apache 2.0 ([LICENSE](LICENSE)), with credit required. Use it, change it and build on it freely.

@@ -10,7 +10,7 @@ token_env = "DISCORD_TOKEN"          # the name of the .env line holding your bo
 channels = []
 # People whose DMs to the bot reach the AIs, and who the AIs may DM back.
 people = []
-sign_messages = true                 # add "sent by claude" (etc.) under each AI's message
+sign_messages = true                 # add "sent by claude · Strata Bridge" under each AI's message
 
 [server]
 host = "127.0.0.1"                   # keep this; put a proxy with HTTPS in front to reach it from outside

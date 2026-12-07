@@ -212,7 +212,7 @@ def test_send_signs_splits_and_limits(bridge):
     out = run(bridge.send("claude", str(CHAN), "hello there", reply_to="777"))
     assert out["sent"] and out["message_ids"] == ["9000"]
     place, pieces, reply = bridge.discord.sent[0]
-    assert pieces == ["hello there\n-# 🌉 sent by claude"] and reply == "777"
+    assert pieces == ["hello there\n-# 🌉 sent by claude · Strata Bridge"] and reply == "777"
     run(bridge.send("claude", str(CHAN), "two"))
     run(bridge.send("claude", str(CHAN), "three"))
     with pytest.raises(BridgeError, match="3 sends this hour"):
@@ -361,7 +361,7 @@ def test_end_to_end_over_http(tmp_path):
         assert call("bridge_status", {}, auth=T1)["you_are"] == "claude"
         assert call("bridge_status", {}, path=f"/mcp/{P1}")["you_are"] == "gpt"
         assert call("discord_send", {"place_id": str(CHAN), "text": "hi from http"}, auth=T2)["sent"]
-        assert bridge.discord.sent[-1][1] == ["hi from http\n-# 🌉 sent by codex"]
+        assert bridge.discord.sent[-1][1] == ["hi from http\n-# 🌉 sent by codex · Strata Bridge"]
         assert call("remember", {"text": "The bridge works", "tags": ["test"]}, auth=T1)["saved"]
         assert call("recall", {"query": "bridge"}, auth=T2)["notes"][0]["by"] == "claude"
         bad = call("discord_send", {"place_id": "42", "text": "x"}, auth=T1)

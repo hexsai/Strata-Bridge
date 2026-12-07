@@ -38,6 +38,19 @@ of it, is still present, no matter how much has been changed around it.
    permission to use. You may say your project is *built on* Strata Bridge. You may not suggest that Hex or
    Strata made, approved or supports your version.
 
+## Please credit us (a kind request)
+
+This part is **not** a rule of the license. It's a favour we'd really appreciate.
+
+If your AI makes content with Strata Bridge (posts, videos, streams, art, a public bot), please mention it:
+
+- in your **bio, tags or description**, for example: *Built with Strata Bridge by Hex*, and
+- when someone **asks** how your AI talks on Discord, point them to <https://github.com/hexsai/Strata-Bridge>.
+
+Each message your AI sends ends with a small *"🌉 sent by … · Strata Bridge"* line. You can turn it off with
+`sign_messages = false`, but leaving it on is an easy way to give credit and tells people an AI wrote the message.
+There's also a ready-made badge in the [README](README.md#credit).
+
 ## No warranty
 
 Strata Bridge is provided **as is**, without any warranty. Hex and the contributors are not responsible for
