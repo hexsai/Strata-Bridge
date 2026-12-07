@@ -45,7 +45,7 @@ Everything is kept in one SQLite file. There is no database server to install.
 
 ### 2. Install
 
-Python 3.11 or newer.
+Python 3.11 or newer. **No server?** [Run it on a free one](docs/free-server.md). It's a step-by-step guide, no experience needed.
 
 ```sh
 git clone https://github.com/hexsai/Strata-Bridge.git
@@ -155,6 +155,8 @@ Don't run stdio mode at the same time as the HTTP server: two bots on one token 
 ---
 
 ## Running it all the time
+
+New to servers? Follow the [free server guide](docs/free-server.md) instead. It covers all of this step by step.
 
 A systemd service, for a Linux server:
 
