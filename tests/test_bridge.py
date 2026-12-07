@@ -414,3 +414,33 @@ def test_end_to_end_over_http(tmp_path):
         server.should_exit = True
         thread.join(5)
         store.close()
+
+
+def test_the_bots_own_dm_reply_is_kept_when_it_sends(bridge, settings):
+    """Goes through the real Discord side, not straight into the database."""
+    from types import SimpleNamespace
+    from datetime import datetime, timezone
+    from strata_bridge.discord_side import Gateway
+
+    gw = Gateway(settings)
+    gw.bridge = bridge
+    bridge.store.me = "42"
+    me = SimpleNamespace(id=42, display_name="Strata", name="strata")
+
+    class FakeDM:
+        id = 77
+        async def send(self, text, reference=None, allowed_mentions=None):
+            return SimpleNamespace(id=6001, content=text, author=me, mentions=[], reference=None, stickers=[],
+                                   attachments=[], created_at=datetime.now(timezone.utc), channel=self)
+
+    async def target(place):
+        return FakeDM()
+    gw._target = target
+    place = Place(f"dm:{PERSON}", "DM with Robin", "dm")
+    bridge.store.cursor("claude")
+    bridge.heard(msg(50, channel=f"dm:{PERSON}", text="hi bot"))
+    ids = run(gw.send(place, ["hi Robin"], None))
+    assert ids == ["6001"]
+    history = [m.content for m in bridge.store.dm_history(str(PERSON), 10)]
+    assert history == ["hi bot", "hi Robin"]
+    assert [m["text"] for m in run(bridge.inbox("claude", everything=True))["messages"]] == ["hi bot"]

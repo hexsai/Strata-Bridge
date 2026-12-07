@@ -116,7 +116,17 @@ class Gateway(discord.Client):
                                       allowed_mentions=discord.AllowedMentions(replied_user=True, everyone=False,
                                                                                roles=False, users=False))
             ids.append(str(sent.id))
+            if place.kind == "dm":
+                self._keep_own(sent, place)
         return ids
+
+    def _keep_own(self, m: discord.Message, place: Place) -> None:
+        """Saves one of the bot's own DM messages, so the DM's history shows both sides. Never news."""
+        if self.bridge is None:
+            return
+        record = self._record(m, place)
+        record.to_bot = False
+        self.bridge.store.add_message(record)       # INSERT OR IGNORE: the gateway echo can't double it
 
     async def react(self, place: Place, message_id: str, emoji: str) -> None:
         channel = await self._target(place)
@@ -139,9 +149,7 @@ class Gateway(discord.Client):
             # Keep the bot's own DM replies, so a DM's history shows both sides. They aren't news.
             them = getattr(m.channel, "recipient", None)
             if isinstance(m.channel, discord.DMChannel) and them is not None and them.id in self.settings.people:
-                record = self._record(m, Place(f"dm:{them.id}", f"DM with {them.display_name}", "dm"))
-                record.to_bot = False
-                self.bridge.store.add_message(record)
+                self._keep_own(m, Place(f"dm:{them.id}", f"DM with {them.display_name}", "dm"))
             return
         if isinstance(m.channel, discord.DMChannel):
             if m.author.id not in self.settings.people:
